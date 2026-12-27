@@ -127,8 +127,9 @@ update_capabilities(struct cg_seat *seat)
 	}
 	wlr_seat_set_capabilities(seat->seat, caps);
 
-	/* Hide cursor if the seat doesn't have pointer capability. */
-	if ((caps & WL_SEAT_CAPABILITY_POINTER) == 0) {
+	/* Hide cursor if the seat doesn't have pointer capability, or if the
+	 * cursor was explicitly hidden by the user. */
+	if (seat->server->hide_cursor || (caps & WL_SEAT_CAPABILITY_POINTER) == 0) {
 		wlr_cursor_unset_image(seat->cursor);
 	} else {
 		wlr_cursor_set_xcursor(seat->cursor, seat->server->xcursor_manager, DEFAULT_XCURSOR);
@@ -490,7 +491,7 @@ client_has_pointer_focus(struct cg_seat *seat, struct wl_client *client)
 	if (has_focused) {
 		focused_client = wl_resource_get_client(focused_surface->resource);
 	}
-
+  
 	return focused_client == client;
 }
 
